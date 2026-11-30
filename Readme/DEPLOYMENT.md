@@ -22,6 +22,18 @@ VAANIKHATA AI runs as a unified full-stack Node.js + Express application (`serve
 
 ---
 
+## Deploying with Docker & Docker Compose
+
+1. Ensure `.env` exists (optional — defaults work cleanly without crashing if `GEMINI_API_KEY` is omitted):
+   ```bash
+   cp .env.example .env
+   ```
+2. Build and start the container on port `3000`:
+   ```bash
+   docker compose up --build
+   ```
+3. Verify the main VAANIKHATA AI UI at `http://localhost:3000` and health check at `http://localhost:3000/api/health`.
+
 ## Deploying to Cloud Run / Node.js Hosting
 
 1. **Build the frontend assets:**
@@ -49,16 +61,13 @@ VAANIKHATA AI runs as a unified full-stack Node.js + Express application (`serve
 ## Publishing to GitHub
 
 1. **Verify `.gitignore` excludes secrets & build output:**
-   `.env*` (except `.env.example`), `node_modules/`, and `dist/` are already ignored in `.gitignore`.
-   > Double-check before pushing that no private `.env` files are staged (`git status`).
-2. **Initialize and push to GitHub:**
+   `.env`, `.env.*` (except `.env.example`), `secrets/`, `*.pem`, `*.key`, `*service-account*.json`, `credentials*.json`, `node_modules/`, and `dist/` are ignored in `.gitignore`.
+   > Double-check before pushing that no private `.env` or credential files are staged (`git status`).
+2. **Stage and push changes to GitHub:**
    ```bash
-   git init
    git add .
-   git commit -m "Initial commit: VAANIKHATA AI multilingual voice ledger app"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-   git push -u origin main
+   git commit -m "Add production Docker, Compose, env, and deployment documentation"
+   git push origin main
    ```
 3. **Verify Live Link in Repository:**
    Add [https://ais-pre-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app](https://ais-pre-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app) to your GitHub repository's **About -> Website** field for one-click access.

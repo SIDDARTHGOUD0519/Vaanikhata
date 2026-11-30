@@ -4,10 +4,11 @@
 
 VAANIKHATA AI is a full-stack, multilingual, voice-first business ledger, customer katha, and custom register management web application built with React, TypeScript, Tailwind CSS, Express, Firebase Authentication, Cloud Firestore, and Gemini AI.
 
-## Live Website Deployment
+## Live Website Deployment & Repository
 
 - **Live Web App:** [https://ais-pre-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app](https://ais-pre-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app)
 - **Development Preview:** [https://ais-dev-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app](https://ais-dev-gdopcypxfzk2hda6usije7-605537782671.asia-southeast1.run.app)
+- **GitHub Repository:** [https://github.com/SIDDARTHGHOUD0519/Vaanikatha](https://github.com/SIDDARTHGHOUD0519/Vaanikatha)
 
 > For complete GitHub publishing and production deployment instructions, see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
@@ -33,9 +34,10 @@ VAANIKHATA AI is a full-stack, multilingual, voice-first business ledger, custom
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, Lucide Icons, Motion
-- **Backend API:** Node.js, Express 4 (`server.ts`)
+- **Backend API:** Node.js 22, Express 4 (`server.ts`)
 - **AI Integration:** `@google/genai` (server-side proxy routes `/api/voice/transcribe`, `/api/voice/interpret`, `/api/voice/tts`, `/api/i18n/translate`)
 - **Auth & Database:** Firebase Authentication & Cloud Firestore
+- **Containerization:** Docker (multi-stage Node 22 Alpine build) & Docker Compose (`3000:3000`)
 
 ---
 
@@ -43,17 +45,21 @@ VAANIKHATA AI is a full-stack, multilingual, voice-first business ledger, custom
 
 ```text
 .
-├── Readme/
-│   ├── README.md              # GitHub documentation & overview
-│   └── DEPLOYMENT.md          # Live website deployment & GitHub setup guide
+├── Dockerfile                 # Multi-stage production container (vite build + node server.ts)
+├── docker-compose.yml         # Compose service mapping 3000:3000
+├── .dockerignore              # Excludes local artifacts and secrets from Docker build
+├── .env.example               # Environment variable template with safe placeholders
+├── .gitignore                 # Excludes .env, secrets, private keys, and build artifacts
 ├── README.md                  # Root GitHub landing README
-├── server.ts                  # Express server + Vite dev middleware + Gemini API routes
+├── Readme/
+│   ├── README.md              # Full documentation & setup overview
+│   └── DEPLOYMENT.md          # Live website deployment & GitHub setup guide
+├── server.ts                  # Express server + Vite dev middleware + Gemini API routes (0.0.0.0:3000)
 ├── index.html                 # HTML entry point & multilingual font imports
 ├── metadata.json              # App metadata & capabilities
 ├── firestore.rules            # UID-isolated Firestore security rules
 ├── firebase-blueprint.json    # Firestore data model blueprint
-├── .env.example               # Required environment variable template
-├── package.json               # Scripts & dependencies
+├── package.json               # Scripts (dev, build, start, lint) & dependencies
 └── src/
     ├── App.tsx                # Root app shell, routing, voice orchestration
     ├── types.ts               # Shared TypeScript domain interfaces
@@ -65,40 +71,60 @@ VAANIKHATA AI is a full-stack, multilingual, voice-first business ledger, custom
 
 ---
 
-## Local Development Setup
+## Docker Installation & Startup (Recommended)
 
-### 1. Prerequisites
-- Node.js 20+ (Node 22 recommended)
-- npm
-- A Firebase project with Email/Password Auth & Cloud Firestore enabled
-- A Gemini API key (`GEMINI_API_KEY`)
+### 1. Install Docker
+- **macOS / Windows:** Install [Docker Desktop](https://docs.docker.com/desktop/) (includes Docker Compose v2).
+- **Linux:** Install Docker Engine and the Compose plugin (`docker compose`), then verify:
+  ```bash
+  docker --version
+  docker compose version
+  ```
 
-### 2. Install Dependencies
-```bash
-npm install
-```
-
-### 3. Configure Environment Variables
-Copy `.env.example` to `.env` and fill in your credentials (never commit `.env`):
+### 2. Configure Environment (Optional for UI Boot)
 ```bash
 cp .env.example .env
 ```
+- `GEMINI_API_KEY`: Optional at boot; required only when calling Voice AI (`/api/voice/*`) or dynamic translation (`/api/i18n/translate`). The server will not crash if omitted.
+- `APP_URL`: Public/local URL (defaults to `http://localhost:3000`).
+- `PORT`: Server port (defaults to `3000`).
 
-Required variables:
-- `GEMINI_API_KEY` — Server-side Gemini API key used in `server.ts`.
-- `APP_URL` — Public URL of the running application.
-
-Ensure `firebase-applet-config.json` is configured with your Firebase Web SDK project details and deploy `firestore.rules` to your Firestore database.
-
-### 4. Run Development Server
-Starts Express + Vite middleware on port `3000`:
+### 3. Build and Start VAANIKHATA AI
 ```bash
-npm run dev
+docker compose up --build
+```
+Access the running VAANIKHATA AI web application at **`http://localhost:3000`** (health check at `http://localhost:3000/api/health`).
+
+Run in detached mode:
+```bash
+docker compose up -d --build
+```
+Stop containers:
+```bash
+docker compose down
 ```
 
-### 5. Typecheck & Production Build
+---
+
+## Local Development Setup (Without Docker)
+
+### 1. Prerequisites
+- Node.js 22+
+- npm
+- A Firebase project with Email/Password Auth & Cloud Firestore enabled
+- A Gemini API key (`GEMINI_API_KEY`) for Voice AI features
+
+### 2. Install & Run
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+Starts Express + Vite dev middleware on `http://0.0.0.0:3000`.
+
+### 3. Typecheck & Production Build
 ```bash
 npm run lint
 npm run build
-npm start
+NODE_ENV=production npm start
 ```

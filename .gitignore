@@ -1,8 +1,29 @@
+# Dependencies and build outputs
 node_modules/
 build/
 dist/
 coverage/
+
+# OS & logs
 .DS_Store
 *.log
-.env*
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
 !.env.example
+
+# Secrets, private keys, and credentials
+secrets/
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*service-account*.json
+*serviceAccount*.json
+*adminsdk*.json
+credentials*.json
+client_secret*.json

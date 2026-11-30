@@ -116,6 +116,7 @@ function parseGeminiError(error: unknown): ParsedGeminiError {
   }
 
   const lower = rawMessage.toLowerCase();
+  const isMissingKey = lower.includes('gemini_api_key is not configured');
   const isUnavailable =
     code === 503 ||
     apiStatus === 'UNAVAILABLE' ||
@@ -133,6 +134,13 @@ function parseGeminiError(error: unknown): ParsedGeminiError {
     lower.includes('api key') ||
     lower.includes('api_key_invalid');
 
+  if (isMissingKey) {
+    return {
+      httpStatus: 503,
+      userMessage: 'Voice AI features are unavailable because GEMINI_API_KEY is not configured.',
+      retryable: false,
+    };
+  }
   if (isUnavailable) {
     return {
       httpStatus: 503,
